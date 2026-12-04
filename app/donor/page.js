@@ -4,7 +4,6 @@ import { getSession, getFlash } from '@/lib/session';
 import FlashAlert from '@/components/FlashAlert';
 import DonorClient from './DonorClient';
 
-export const instant = false;
 
 export default async function DonorPage({ searchParams }) {
   const user = await getSession();

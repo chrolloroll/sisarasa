@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { getSession, getFlash } from '@/lib/session';
 import FlashAlert from '@/components/FlashAlert';
 
-export const instant = false;
+
 
 export default async function MyClaimsPage() {
   const user = await getSession();

@@ -3,7 +3,6 @@ import { supabase } from '@/lib/supabase';
 import { getSession, getFlash } from '@/lib/session';
 import FlashAlert from '@/components/FlashAlert';
 
-export const instant = false;
 
 function formatWaktu(dateStr) {
   const d = new Date(dateStr);

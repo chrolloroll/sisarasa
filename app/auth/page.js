@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getFlash } from '@/lib/session';
 import FlashAlert from '@/components/FlashAlert';
 
-export const instant = false;
+
 
 export default async function AuthPage({ searchParams }) {
   const params = await searchParams;
