@@ -28,22 +28,40 @@ export async function POST(req) {
     }
 
     const hash = await bcrypt.hash(password, 10);
-    const { error } = await supabase.from('users').insert({ nama, email, password: hash, role, telepon });
+    const { error } = await supabase
+      .from('users')
+      .insert({ nama, email, password: hash, role, telepon });
 
     if (error) {
-      await setFlash('Email sudah terdaftar.', 'danger');
+      console.error('Supabase insert error:', error);
+      const msg = error.code === '23505'
+        ? 'Email sudah terdaftar.'
+        : `Gagal mendaftar: ${error.message}`;
+      await setFlash(msg, 'danger');
       return NextResponse.redirect(new URL('/auth?m=register', req.url), 303);
     }
 
     await setFlash('Registrasi berhasil, silakan login.', 'success');
     return NextResponse.redirect(new URL('/auth', req.url), 303);
   } else {
-    const { data: u } = await supabase.from('users').select('*').eq('email', email).single();
+    const { data: u, error: loginError } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', email)
+      .maybeSingle();
+
+    if (loginError) {
+      console.error('Supabase login error:', loginError);
+      await setFlash(`Gagal terhubung ke database: ${loginError.message}`, 'danger');
+      return NextResponse.redirect(new URL('/auth', req.url), 303);
+    }
+
     if (u && (await bcrypt.compare(password, u.password))) {
       await setSession({ id: u.id_user, nama: u.nama, role: u.role });
       const dest = { admin: '/admin', donatur: '/donor', penerima: '/' }[u.role] || '/';
       return NextResponse.redirect(new URL(dest, req.url), 303);
     }
+
     await setFlash('Email atau password salah.', 'danger');
     return NextResponse.redirect(new URL('/auth', req.url), 303);
   }
